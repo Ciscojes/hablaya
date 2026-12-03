@@ -52,8 +52,11 @@ const MALE = /(daniel|david|guy|male|alex|fred|mark|tom|aaron|google uk english 
 function pickVoice(gender: Gender): SpeechSynthesisVoice | undefined {
   const voices = loadVoices().filter((v) => v.lang?.toLowerCase().startsWith('en'))
   if (!voices.length) return undefined
-  const us = voices.filter((v) => v.lang.toLowerCase().includes('us'))
-  const pool = us.length ? us : voices
+  // primero voces instaladas en el teléfono: las de red a veces no suenan
+  const local = voices.filter((v) => v.localService)
+  const base = local.length ? local : voices
+  const us = base.filter((v) => v.lang.toLowerCase().replace('_', '-').includes('us'))
+  const pool = us.length ? us : base
   const re = gender === 'female' ? FEMALE : MALE
   return pool.find((v) => re.test(v.name)) ?? (gender === 'male' ? pool[1] ?? pool[0] : pool[0])
 }
@@ -63,34 +66,70 @@ export interface SpeakOptions {
   gender?: Gender
 }
 
+// ---- avisos cuando el teléfono no reproduce la voz ----
+type TtsListener = () => void
+const ttsFailListeners = new Set<TtsListener>()
+export function onSpeakFailure(l: TtsListener): () => void {
+  ttsFailListeners.add(l)
+  return () => {
+    ttsFailListeners.delete(l)
+  }
+}
+function reportFailure() {
+  ttsFailListeners.forEach((l) => l())
+}
+
+// Chrome a veces descarta la frase si nadie guarda una referencia a ella
+let current: SpeechSynthesisUtterance | null = null
+
 /** Dice un texto en inglés. Se resuelve al terminar (o enseguida si no hay voz). */
 export function speak(text: string, { rate = 0.95, gender = 'female' }: SpeakOptions = {}): Promise<void> {
   return new Promise((resolve) => {
-    if (!canSpeak) return resolve()
+    if (!canSpeak) {
+      reportFailure()
+      return resolve()
+    }
     const synth = window.speechSynthesis
-    synth.cancel()
+    // Cancelar solo si algo está sonando: cancelar y hablar seguido falla en Android
+    if (synth.speaking || synth.pending) synth.cancel()
     const u = new SpeechSynthesisUtterance(text)
     u.lang = 'en-US'
     u.rate = rate
+    u.volume = 1
     const voice = pickVoice(gender)
     if (voice) u.voice = voice
+    current = u
     let done = false
+    let started = false
     const finish = () => {
       if (!done) {
         done = true
+        if (current === u) current = null
         resolve()
       }
     }
+    u.onstart = () => {
+      started = true
+    }
     u.onend = finish
-    u.onerror = finish
+    u.onerror = (e) => {
+      const err = (e as SpeechSynthesisErrorEvent).error
+      if (err !== 'interrupted' && err !== 'canceled') reportFailure()
+      finish()
+    }
+    // si en 2.5 s no empezó a sonar, avisamos al usuario
+    setTimeout(() => {
+      if (!started && !done && current === u) reportFailure()
+    }, 2500)
     // red de seguridad: algunos navegadores no disparan onend
-    setTimeout(finish, Math.max(2500, (text.length * 90) / rate))
+    setTimeout(finish, Math.max(3000, (text.length * 90) / rate + 1500))
+    synth.resume() // Chrome a veces deja la voz en pausa
     synth.speak(u)
   })
 }
 
 export function stopSpeaking(): void {
-  if (canSpeak) window.speechSynthesis.cancel()
+  if (canSpeak && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) window.speechSynthesis.cancel()
 }
 
 export const SLOW_RATE = 0.6

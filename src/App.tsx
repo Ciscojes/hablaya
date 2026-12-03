@@ -3,6 +3,7 @@ import { getUnit } from './content'
 import type { PartKey } from './content/types'
 import { PART_LABELS } from './content/types'
 import { Icon } from './components/Icon'
+import { TtsHelp } from './components/TtsHelp'
 import { Header } from './components/ui'
 import { emptyProgress, loadProgress, markDaily, markPart, recordSoundError, recordTest, saveProgress, type Progress } from './lib/progress'
 import { stopSpeaking } from './lib/speech'
@@ -101,6 +102,7 @@ export default function App() {
   return (
     <>
       <main className={`app ${withNav ? 'with-nav' : ''}`}>{body}</main>
+      <TtsHelp />
       {withNav && (
         <nav className="nav" aria-label="Navegación principal">
           <div>
