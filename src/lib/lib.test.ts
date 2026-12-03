@@ -125,3 +125,21 @@ describe('reto diario', () => {
     expect(buildDaily(BASIC_LEVEL, [], '2026-12-03').review.length).toBe(5)
   })
 })
+
+import { respell } from './respell'
+describe('pronunciación escrita en español', () => {
+  it('convierte palabras comunes', () => {
+    expect(respell('TH AE1 NG K')).toBe('thenk')
+    expect(respell('Y UW1')).toBe('iu')
+    expect(respell('V EH1 R IY0')).toBe('VE-ri')
+    expect(respell('M AH1 CH')).toBe('mach')
+    expect(respell('M IY1 T')).toBe('miit')
+    expect(respell('HH AH0 L OW1')).toBe('he-LOU')
+    expect(respell('S P AE1 N IH0 SH')).toBe('SPE-nish')
+    expect(respell('G EH1 T')).toBe('guet')
+  })
+  it('marca la sílaba fuerte correcta en 13 y 30', () => {
+    expect(respell('TH ER1 T IY1 N')).toBe('ther-TIIN')
+    expect(respell('TH ER1 D IY2')).toBe('THER-di')
+  })
+})

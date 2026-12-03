@@ -3,6 +3,7 @@ import { scorePronunciation, verdict, type PronResult } from '../lib/scoring'
 import { soundFor, tipFor } from '../lib/sounds'
 import { canListen, listen, LISTEN_ERRORS, speak, SLOW_RATE, type ListenError } from '../lib/speech'
 import { displayWords } from '../lib/scoring'
+import { usePron } from '../lib/pron'
 import { Icon } from './Icon'
 import { SpeakButtons } from './ui'
 
@@ -70,19 +71,24 @@ export function PronounceCard({ text, es, onAttempt, onReady }: Props) {
   }
 
   const words = displayWords(text)
+  const prons = usePron(words)
   const v = result ? verdict(result.score) : null
 
   return (
     <div className="stack" style={{ gap: 14 }}>
       <div className="card" style={{ gap: 14 }}>
-        <div className="row" style={{ flexWrap: 'wrap', gap: 8, fontSize: 24, letterSpacing: -0.3 }} aria-label={text}>
+        <div className="row" style={{ flexWrap: 'wrap', gap: '12px 8px', alignItems: 'flex-start' }}>
           {words.map((w, i) => (
-            <span key={i} className={`word ${result ? result.words[i]?.status ?? 'idle' : 'idle'}`}>
-              {w}
+            <span key={i} className="stack" style={{ gap: 4, alignItems: 'center' }}>
+              <span className={`word ${result ? result.words[i]?.status ?? 'idle' : 'idle'}`} style={{ fontSize: 24, letterSpacing: -0.3 }}>
+                {w}
+              </span>
+              <span className="pron">{prons[i] ?? '\u00a0'}</span>
             </span>
           ))}
         </div>
-        {es && <span className="muted small">{es}</span>}
+        {es && <span className="muted">{es}</span>}
+        <span className="small muted">Debajo de cada palabra ves cómo se lee. La sílaba fuerte va en MAYÚSCULAS y "ii" es una i larga.</span>
         <SpeakButtons text={text} />
       </div>
 
