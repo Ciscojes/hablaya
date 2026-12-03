@@ -30,6 +30,17 @@ export function vocabQuestion(unit: Unit, index: number, seed: number): ChoiceQu
   return { q: `¿Qué significa "${item.en}"?`, options, answer: options.indexOf(item.es) }
 }
 
+/** Mini-test de una unidad: gramática, lectura y vocabulario (9 preguntas). */
+export function buildUnitTest(unit: Unit, seed = Date.now() % 100000): ChoiceQuestion[] {
+  const grammar = unit.grammar.exercises.flatMap((e) =>
+    e.type === 'choice' ? [{ q: e.q, options: e.options, answer: e.answer, explain: e.explain }] : [],
+  )
+  const vocab = [0, 1, 2].map((i) => vocabQuestion(unit, seed + i * 3, seed + i))
+  const seen = new Set<string>()
+  const uniqueVocab = vocab.filter((q) => (seen.has(q.q) ? false : (seen.add(q.q), true)))
+  return seededShuffle([...seededShuffle(grammar, seed).slice(0, 4), ...unit.reading.questions.slice(0, 2), ...uniqueVocab], seed + 9)
+}
+
 /**
  * Arma el reto de 15 minutos del día con las unidades que el usuario ya estudió
  * (las completadas más la actual). Es determinista por fecha.
