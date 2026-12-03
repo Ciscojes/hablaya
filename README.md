@@ -1,8 +1,8 @@
-# HablaYa
+# HablaYa English
 
 **Deja de estudiar inglés. Empieza a hablarlo.**
 
-- App en vivo: https://hablaya-six.vercel.app
+- App en vivo: https://hablayaenglish.vercel.app
 - Repositorio: https://github.com/Ciscojes/hablaya
 
 App web instalable (PWA) para aprender inglés desde cero practicando conversaciones reales, con gramática, pronunciación, listening, lectura y escritura en cada unidad.

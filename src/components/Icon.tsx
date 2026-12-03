@@ -35,17 +35,20 @@ export function Icon({ name, size = 20, color = 'currentColor', stroke = 2 }: { 
   )
 }
 
-export function Brand({ size = 20 }: { size?: number }) {
+export function Brand({ size = 20, center = false }: { size?: number; center?: boolean }) {
   return (
-    <span className="brand" style={{ fontSize: size }}>
-      Habla<span className="ya"><span className="y">Y</span>a</span>
+    <span className="brand" style={{ fontSize: size, display: 'inline-flex', flexDirection: 'column', alignItems: center ? 'center' : 'flex-start', lineHeight: 1 }} aria-label="HablaYa English">
+      <span aria-hidden="true">
+        Habla<span className="ya"><span className="y">Y</span>a</span>
+      </span>
+      <span className="brand-english" aria-hidden="true" style={{ fontSize: Math.max(9, size * 0.32) }}>English</span>
     </span>
   )
 }
 
 export function AppIcon({ size = 64 }: { size?: number }) {
   return (
-    <svg role="img" aria-label="HablaYa" width={size} height={size} viewBox="0 0 100 100">
+    <svg role="img" aria-label="HablaYa English" width={size} height={size} viewBox="0 0 100 100">
       <rect width="100" height="100" rx="26" fill="#2F5BEA" />
       <rect x="16" y="20" width="68" height="52" rx="18" fill="#FFFFFF" />
       <path d="M30 66 L26 86 L46 70 Z" fill="#FFFFFF" />

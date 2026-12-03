@@ -11,7 +11,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png', 'icons/favicon-64.png'],
       manifest: {
-        name: 'HablaYa · Inglés para hablar',
+        name: 'HablaYa English',
         short_name: 'HablaYa',
         description: 'Deja de estudiar inglés. Empieza a hablarlo.',
         lang: 'es',

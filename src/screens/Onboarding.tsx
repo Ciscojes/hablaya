@@ -20,7 +20,7 @@ export function Onboarding({ onFinish }: { onFinish: (area: Area) => void }) {
     return (
       <main className="app" style={{ justifyContent: 'center', textAlign: 'center', alignItems: 'center', gap: 20 }}>
         <AppIcon size={96} />
-        <Brand size={44} />
+        <Brand size={44} center />
         <h1 style={{ fontSize: 26 }}>
           Deja de estudiar inglés. <span style={{ color: 'var(--orange)' }}>Empieza a hablarlo.</span>
         </h1>

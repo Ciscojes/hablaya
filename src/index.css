@@ -46,6 +46,7 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 
 .brand { font-weight: 800; font-size: 20px; letter-spacing: -0.5px; }
 .brand .ya { color: var(--blue); }
+.brand-english { font-weight: 800; letter-spacing: 0.32em; text-transform: uppercase; color: var(--muted); margin-top: 0.25em; }
 .brand .y { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-weight: 900; font-size: 1.35em; }
 
 h1 { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -0.5px; }
