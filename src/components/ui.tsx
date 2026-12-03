@@ -54,6 +54,7 @@ export function SpeakIcon({ text, label = 'Escuchar' }: { text: string; label?: 
 
 /** Preguntas de opción múltiple, una por una, con retroalimentación. */
 export function ChoiceQuiz({ questions, onDone, doneLabel = 'Continuar' }: { questions: ChoiceQuestion[]; onDone: (correct: number) => void; doneLabel?: string }) {
+  const single = questions.length === 1
   const [i, setI] = useState(0)
   const [picked, setPicked] = useState<number | null>(null)
   const [correct, setCorrect] = useState(0)
@@ -78,10 +79,12 @@ export function ChoiceQuiz({ questions, onDone, doneLabel = 'Continuar' }: { que
 
   return (
     <div className="stack">
-      <div className="row">
-        <span className="small muted grow" style={{ fontWeight: 600 }}>Pregunta {i + 1} de {questions.length}</span>
-      </div>
-      <ProgressBar value={(i / questions.length) * 100} />
+      {!single && (
+        <>
+          <span className="small muted" style={{ fontWeight: 600 }}>Pregunta {i + 1} de {questions.length}</span>
+          <ProgressBar value={(i / questions.length) * 100} />
+        </>
+      )}
       <h3 style={{ fontSize: 18, lineHeight: 1.35 }}>{q.q}</h3>
       <div className="stack" role="group" aria-label="Opciones">
         {q.options.map((opt, idx) => {

@@ -4,15 +4,17 @@ import type { PartKey } from './content/types'
 import { PART_LABELS } from './content/types'
 import { Icon } from './components/Icon'
 import { Header } from './components/ui'
-import { emptyProgress, loadProgress, markPart, recordSoundError, recordTest, saveProgress, type Progress } from './lib/progress'
+import { emptyProgress, loadProgress, markDaily, markPart, recordSoundError, recordTest, saveProgress, type Progress } from './lib/progress'
 import { stopSpeaking } from './lib/speech'
+import { Daily } from './screens/Daily'
 import { Home } from './screens/Home'
 import { Onboarding } from './screens/Onboarding'
+import { Practice } from './screens/Practice'
 import { GrammarPart, ListeningPart, MissionPart, PronunciationPart, ReadingPart, TestPart, WritingPart } from './screens/parts'
 import { ProgressScreen } from './screens/ProgressScreen'
 import { UnitScreen } from './screens/UnitScreen'
 
-type Tab = 'home' | 'progress'
+type Tab = 'home' | 'daily' | 'practice' | 'progress'
 type Route = { name: Tab } | { name: 'unit'; id: number } | { name: 'part'; id: number; part: PartKey }
 
 // ?demo=1 desbloquea todas las unidades (útil para probar)
@@ -59,7 +61,12 @@ export default function App() {
   let withNav = true
 
   if (route.name === 'home') {
-    body = <Home progress={progress} unlockAll={unlockAll} openUnit={(id) => go({ name: 'unit', id })} openDaily={() => {}} />
+    body = <Home progress={progress} unlockAll={unlockAll} openUnit={(id) => go({ name: 'unit', id })} openDaily={() => switchTab('daily')} />
+  } else if (route.name === 'daily') {
+    withNav = false
+    body = <Daily progress={progress} onBack={() => switchTab('home')} onFinish={() => setProgress((p) => markDaily(p))} onSoundError={(id) => setProgress((p) => recordSoundError(p, id))} />
+  } else if (route.name === 'practice') {
+    body = <Practice onSoundError={(id) => setProgress((p) => recordSoundError(p, id))} />
   } else if (route.name === 'progress') {
     body = <ProgressScreen progress={progress} onArea={(area) => setProgress((p) => ({ ...p, area }))} onReset={() => { setProgress(emptyProgress()); setStack([{ name: 'home' }]) }} />
   } else if (route.name === 'unit') {
@@ -99,6 +106,8 @@ export default function App() {
           <div>
             {([
               ['home', 'home', 'Inicio'],
+              ['daily', 'bolt', 'Reto 15 min'],
+              ['practice', 'mic', 'Pronunciar'],
               ['progress', 'chart', 'Progreso'],
             ] as const).map(([t, icon, label]) => (
               <button key={t} className={route.name === t ? 'active' : ''} aria-current={route.name === t ? 'page' : undefined} onClick={() => switchTab(t)}>
